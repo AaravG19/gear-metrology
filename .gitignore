@@ -1,0 +1,18 @@
+# Only publish the reviewed source, demonstration files and figures.
+/*
+!/.gitignore
+!/README.md
+!/gears.py
+!/test_gears.py
+!/demo/
+/demo/*
+!/demo/synthetic_erp.csv
+!/demo/synthetic_metrology.csv
+!/demo/gears.csv
+!/demo/loads.csv
+!/demo/report.html
+!/figures/
+/figures/*
+!/figures/loads.png
+!/figures/rack.png
+!/figures/thermal.png
