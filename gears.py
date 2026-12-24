@@ -140,7 +140,7 @@ def thermal(loads):
 
 def report(gears, loads, synthetic):
     gaps = [r["gap_um"] for r in loads]
-    title = "SYNTHETIC DEMO · Pattern deliberately simulated" if synthetic else "LOCAL INPUT · Provenance unverified"
+    title = "SYNTHETIC DEMO | Pattern deliberately simulated" if synthetic else "LOCAL INPUT | Provenance unverified"
     limit = max(map(abs, gaps)) or 1
     bars = ""
     for r in loads:
@@ -159,7 +159,7 @@ def report(gears, loads, synthetic):
             vals = cells[slot]
             val = mean(vals) if vals else 0
             color = "19,155,142" if val >= 0 else "220,125,56"
-            label = f"{val:+.2f}" if vals else "—"
+            label = f"{val:+.2f}" if vals else "N/A"
             grid += f'<div style="background:rgba({color},{.04+.34*abs(val)/scale})">{slot}<br><b>{label}</b><br>n={len(vals)}</div>'
     return f"""<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -172,15 +172,15 @@ h2{{font-size:19px;margin:18px 0 5px}}p{{margin:6px 0 12px}}strong{{font-size:13
 span{{overflow-wrap:anywhere;text-align:left}}.axis{{position:relative;height:18px;background:linear-gradient(90deg,transparent 49.8%,currentColor 50%,transparent 50.2%)}}
 i{{position:absolute;top:3px;height:12px;background:var(--chart-2,#118a80);border-radius:2px}}
 </style><body><strong>{title}</strong>
-<p>{2*sum(g['sites'] for g in gears):,} readings · {len(gears)} gears · {len(loads)} loads</p>
+<p>{2*sum(g['sites'] for g in gears):,} readings | {len(gears)} gears | {len(loads)} loads</p>
 <h2>Mean helix change by rack slot (µm)</h2>
-<p>After minus before treatment. Each gear counts once. Darker shading indicates larger magnitude, teal for positive and orange for negative.</p>
+<p>Each gear counts once. Subtract the reading before treatment from the reading after treatment. Darker shades show larger changes. Teal means an increase and orange means a decrease.</p>
 <div class="grid">{grid}</div>
 <h2>Outer minus inner change by load (µm)</h2>
-<p>Columns 1 and 5 versus 2–4. Bars to the right of zero indicate greater change in the outer columns.</p>{bars}
-<p>Mean <b>{mean(gaps):+.2f} µm</b> · Median {median(gaps):+.2f} µm · {sum(v>0 for v in gaps)} positive, {sum(v<0 for v in gaps)} negative, {gaps.count(0)} tied. Two-sided sign test p = {sign_test(gaps):.4g} (ties excluded).</p>
+<p>Compare columns 1 and 5 with columns 2 through 4. A bar to the right of zero means the outer gears had a more positive average change.</p>{bars}
+<p>Mean <b>{mean(gaps):+.2f} µm</b> | Median {median(gaps):+.2f} µm | {sum(v>0 for v in gaps)} positive, {sum(v<0 for v in gaps)} negative, {gaps.count(0)} tied. Two-sided sign test p = {sign_test(gaps):.4g} (ties excluded).</p>
 <h2>Does the temperature gap track the helix gap?</h2><p>{thermal(loads)}</p>
-<p>{"The generator builds in a thermal effect. These figures are not internship results." if synthetic else "Verify sensor provenance, load independence and comparable gear mix before interpretation."}</p></body></html>"""
+<p>{"The simulation links temperature to helix change by design. These results describe the demo only." if synthetic else "Verify sensor provenance, load independence and comparable gear mix before interpretation."}</p></body></html>"""
 
 
 def run(folder, inputs=None):
